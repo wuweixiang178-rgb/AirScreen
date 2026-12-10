@@ -1,0 +1,68 @@
+; AirScreenVDD.inf - Windows 10 1809 (Build 17763) to Windows 11 UMDF 2.25 Indirect Display Driver
+[Version]
+Signature   = "$Windows NT$"
+Class       = Display
+ClassGuid   = {4d36e968-e325-11ce-bfc1-08002be10318}
+Provider    = %ManufacturerName%
+CatalogFile = AirScreenVDD.cat
+DriverVer   = 11/08/2026,1.0.41.0
+PnpLockdown = 1
+
+[DestinationDirs]
+UMDriverCopy = 12,UMDF ; copy to system32\drivers\umdf
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+AirScreenVDD.dll = 1,,
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTamd64.10.0...17763
+
+; Enforce minimum OS Build 17763 (Windows 10 Version 1809)
+[Standard.NTamd64.10.0...17763]
+%DeviceName% = AirScreenVDD_Install, Root\AirScreen\VDD
+
+[AirScreenVDD_Install.NT]
+CopyFiles = UMDriverCopy
+
+[AirScreenVDD_Install.NT.Hw]
+AddReg = AirScreenVDD_HardwareDeviceSettings
+
+[AirScreenVDD_HardwareDeviceSettings]
+HKR,, "UpperFilters", 0x00010000, "IndirectKmd"
+
+[AirScreenVDD_Install.NT.Services]
+AddService = WUDFRd, 0x000001fa, WUDFRD_ServiceInstall
+
+[WUDFRD_ServiceInstall]
+DisplayName   = "Windows Driver Foundation - User-mode Driver Framework Reflector"
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %12%\WUDFRd.sys
+
+[AirScreenVDD_Install.NT.Wdf]
+UmdfService              = AirScreenVDD, AirScreenVDD_UmdfInstall
+UmdfServiceOrder         = AirScreenVDD
+UmdfKernelModeClientPolicy = AllowKernelModeClients
+UmdfFileObjectPolicy     = AllowNullAndUnknownFileObjects
+UmdfMethodNeitherAction  = Copy
+; Dedicated WUDFHost.exe process (required by IddCx 1.9+ on Win11 22H2+ and recommended on Win10 1809)
+UmdfHostProcessSharing   = ProcessSharingDisabled
+UmdfDirectHardwareAccess = AllowDirectHardwareAccess
+
+[AirScreenVDD_UmdfInstall]
+; UMDF 2.25 is built into Windows 10 1809 (Build 17763) and later
+UmdfLibraryVersion = 2.25.0
+ServiceBinary      = %12%\UMDF\AirScreenVDD.dll
+UmdfExtensions     = IddCx0102
+
+[UMDriverCopy]
+AirScreenVDD.dll
+
+[Strings]
+ManufacturerName = "AirScreen Open Source Project"
+DiskName         = "AirScreen Virtual Display Driver Installation Disk"
+DeviceName       = "AirScreen Virtual Display Adapter"
