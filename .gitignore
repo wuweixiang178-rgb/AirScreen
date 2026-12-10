@@ -1,0 +1,35 @@
+# Build outputs & CMake artifacts
+build/
+build_ninja/
+out/
+dist/
+**/bin/
+**/obj/
+.vs/
+CMakeUserPresets.json
+
+# Logs, intermediate objects & backups
+*.log
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.bak
+*.user
+*.suo
+*.tmp
+
+# Internal assistant workspace notes
+AGENTS.md
+AGENT_TASKS.md
+CLAUDE.md
+HANDOFF.md
+HANDOFF_AGENT.md
+
+# Third-party / compiled binary payloads (generated locally or fetched separately)
+*.dll
+*.exe
+*.cat
+*.dex
+mm.inf
