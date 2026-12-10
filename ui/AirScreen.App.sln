@@ -1,0 +1,18 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34330.188
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AirScreen.App", "AirScreen.App\AirScreen.App.csproj", "{B49A7152-8812-4E42-9382-C8D4A21F1809}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B49A7152-8812-4E42-9382-C8D4A21F1809}.Debug|x64.ActiveCfg = Debug|x64
+		{B49A7152-8812-4E42-9382-C8D4A21F1809}.Debug|x64.Build.0 = Debug|x64
+		{B49A7152-8812-4E42-9382-C8D4A21F1809}.Release|x64.ActiveCfg = Release|x64
+		{B49A7152-8812-4E42-9382-C8D4A21F1809}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+EndGlobal

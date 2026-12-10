@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window x:Class="AirScreen.App.FloatingToolbar"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AirScreen 副屏控制中心"
+        Icon="Assets/AirScreen.ico"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        FontFamily="PingFang SC, SF Pro Display, SF Pro Text, Microsoft YaHei UI, Segoe UI"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <!-- Quick Action Squircle Tile -->
+        <Style x:Key="AppleQuickTileButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BgInset}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderHairline}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="6,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgControlHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.76" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.42" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Compact Capsule Button -->
+        <Style x:Key="PillActionButton" TargetType="Button" BasedOn="{StaticResource AppleSecondaryButton}">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgControlHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.78" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.42" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Primary Capsule Button -->
+        <Style x:Key="PillPrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentBlue}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBlueHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBluePressed}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <!-- ==================== 1. COMPACT MINI CAPSULE (Dynamic Island Style) ==================== -->
+        <Border x:Name="MiniPillBorder" Visibility="Collapsed"
+                Background="{DynamicResource BgPopover}" BorderBrush="{DynamicResource BorderControl}" BorderThickness="1"
+                CornerRadius="20" Padding="12,7" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.22" Color="#000000" />
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentGreen}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                <TextBlock Text="AirScreen" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TxtPillTelemetry" Text=" · 待命" FontFamily="Cascadia Mono, Consolas" FontSize="11"
+                           Foreground="{DynamicResource AccentGreenText}" VerticalAlignment="Center" Margin="3,0,10,0"/>
+
+                <Button Style="{StaticResource PillActionButton}" Margin="0,0,5,0"
+                        ToolTip="将鼠标召回主屏幕中心 (Ctrl+Alt+M)" Click="SummonCursor_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M8,2 L8,5 M8,11 L8,14 M2,8 L5,8 M11,8 L14,8 M8,6 A2,2 0 1,0 8,10 A2,2 0 1,0 8,6"
+                              Stroke="{DynamicResource AccentBlue}" StrokeThickness="1.3" Stretch="Uniform" Width="11" Height="11" Margin="0,0,4,0"/>
+                        <TextBlock Text="找回鼠标"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource PillActionButton}" Margin="0,0,5,0"
+                        ToolTip="将刚才激活的窗口一键移至副屏" Click="SendWindowToSub_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M2,8 L12,8 M8.5,4.5 L12,8 L8.5,11.5" Stroke="{DynamicResource AccentBlue}"
+                              StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Stretch="Uniform" Width="10" Height="10" Margin="0,0,4,0"/>
+                        <TextBlock Text="移至副屏"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource PillActionButton}" Margin="0,0,6,0"
+                        ToolTip="将副屏上所有窗口拉回主屏" Click="GatherWindows_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M12,8 L2,8 M5.5,4.5 L2,8 L5.5,11.5" Stroke="{DynamicResource TextSecondary}"
+                              StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Stretch="Uniform" Width="10" Height="10" Margin="0,0,4,0"/>
+                        <TextBlock Text="归拢"/>
+                    </StackPanel>
+                </Button>
+                <Button Content="展开" Style="{StaticResource PillPrimaryButton}" Click="ToggleCollapse_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ==================== 2. EXPANDED APPLE CONTROL CENTER POPOVER ==================== -->
+        <Border x:Name="ExpandedWorkbenchBorder" Visibility="Visible"
+                Background="{DynamicResource BgPopover}" BorderBrush="{DynamicResource BorderControl}" BorderThickness="1"
+                CornerRadius="16" Width="344">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.22" Color="#000000" />
+            </Border.Effect>
+            <StackPanel>
+                <!-- Draggable Popover Header -->
+                <Border Background="{DynamicResource BgPopoverHeader}" CornerRadius="15,15,0,0"
+                        BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,0,1"
+                        Padding="16,10" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentGreen}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="副屏控制中心" Foreground="{DynamicResource TextPrimary}" FontSize="12.5"
+                                       FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="收起" Height="22" Padding="9,0" FontSize="10.5" Margin="0,0,5,0"
+                                    Style="{StaticResource PillActionButton}" ToolTip="折叠为顶部迷你胶囊"
+                                    Click="ToggleCollapse_Click" />
+                            <Button x:Name="BtnToolbarClose" Style="{StaticResource WindowsMiniCloseButton}"
+                                    ToolTip="隐藏悬浮控制中心" Click="Close_Click">
+                                <Path Data="M1.2,1.2 L8.8,8.8 M8.8,1.2 L1.2,8.8" Width="10" Height="10"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <StackPanel Margin="16,13,16,15">
+                    <!-- Quick Multi-Screen Action Tiles -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="7" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="7" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="BtnSummonCursor" Grid.Column="0" Style="{StaticResource AppleQuickTileButton}"
+                                ToolTip="将鼠标召回主屏幕中心 (Ctrl+Alt+M)" Click="SummonCursor_Click">
+                            <StackPanel>
+                                <Path Data="M8,2 L8,5 M8,11 L8,14 M2,8 L5,8 M11,8 L14,8 M8,6 A2,2 0 1,0 8,10 A2,2 0 1,0 8,6"
+                                      Stroke="{DynamicResource AccentBlue}" StrokeThickness="1.45" Stretch="Uniform"
+                                      Width="14" Height="14" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                <TextBlock Text="找回鼠标" FontSize="11" FontWeight="Medium" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnSendWindowToSub" Grid.Column="2" Style="{StaticResource AppleQuickTileButton}"
+                                ToolTip="将上一个激活的应用窗口传送到副屏" Click="SendWindowToSub_Click">
+                            <StackPanel>
+                                <Path Data="M2,3 L14,3 L14,11 L2,11 Z M6,7 L11,7 M9,5 L11,7 L9,9"
+                                      Stroke="{DynamicResource AccentBlue}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Stretch="Uniform" Width="15" Height="13" HorizontalAlignment="Center" Margin="0,1,0,4"/>
+                                <TextBlock Text="移至副屏" FontSize="11" FontWeight="Medium" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BtnGatherWindows" Grid.Column="4" Style="{StaticResource AppleQuickTileButton}"
+                                ToolTip="将副屏上的所有应用窗口拉回主显示器" Click="GatherWindows_Click">
+                            <StackPanel>
+                                <Path Data="M2,3 L14,3 L14,11 L2,11 Z M10,7 L5,7 M7,5 L5,7 L7,9"
+                                      Stroke="{DynamicResource AccentBlue}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Stretch="Uniform" Width="15" Height="13" HorizontalAlignment="Center" Margin="0,1,0,4"/>
+                                <TextBlock Text="归拢窗口" FontSize="11" FontWeight="Medium" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Apple 3-Way Work Mode Segmented Switch -->
+                    <Rectangle Height="1" Fill="{DynamicResource BorderDivider}" Margin="0,12,0,10"/>
+                    <TextBlock Text="协同模式与预设" Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                               FontWeight="Medium" Margin="2,0,0,6"/>
+                    <Border Background="{DynamicResource BgSegmentedTrough}" CornerRadius="9" Padding="2.5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ToggleButton x:Name="BtnExtend" Grid.Column="0" Content="拓展屏幕" Style="{StaticResource AppleSegmentedButton}"
+                                          Padding="6,5" FontSize="11.5" IsChecked="True" Click="Extend_Click" />
+                            <ToggleButton x:Name="BtnClone" Grid.Column="1" Content="复制屏幕" Style="{StaticResource AppleSegmentedButton}"
+                                          Padding="6,5" FontSize="11.5" Click="Clone_Click" />
+                            <ToggleButton x:Name="BtnMouseShare" Grid.Column="2" Content="鼠标共享" Style="{StaticResource AppleSegmentedButton}"
+                                          Padding="6,5" FontSize="11.5" Click="MouseShare_Click" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Scene Presets -->
+                    <Grid Margin="0,7,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="BtnPresetFast" Grid.Column="0" Style="{StaticResource AppleSecondaryButton}" Padding="6,5"
+                                ToolTip="80% 缩放 + 15 Mbps：超低延迟滚动" Click="PresetFast_Click">
+                            <TextBlock Text="超低延迟" FontSize="11"/>
+                        </Button>
+                        <Button x:Name="BtnPresetText" Grid.Column="2" Style="{StaticResource AppleSecondaryButton}" Padding="6,5"
+                                ToolTip="100% 原生点对点 + 20 Mbps：锐利办公" Click="PresetText_Click">
+                            <TextBlock Text="锐利办公" FontSize="11"/>
+                        </Button>
+                        <Button x:Name="BtnPresetUltra" Grid.Column="4" Style="{StaticResource AppleSecondaryButton}" Padding="6,5"
+                                ToolTip="100% 原生点对点 + 35 Mbps：原画高清" Click="PresetUltra_Click">
+                            <TextBlock Text="原画高清" FontSize="11"/>
+                        </Button>
+                    </Grid>
+
+                    <!-- Resolution -->
+                    <TextBlock Text="副屏基准分辨率" Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                               FontWeight="Medium" Margin="2,11,0,5" />
+                    <ComboBox x:Name="CmbResolution" SelectedIndex="0" Style="{StaticResource AppleComboBox}">
+                        <ComboBoxItem Content="自动匹配副屏分辨率 (推荐)" />
+                        <ComboBoxItem Content="1920 × 1080 (16:9 全高清)" />
+                        <ComboBoxItem Content="2560 × 1440 (2K 16:9)" />
+                        <ComboBoxItem Content="2560 × 1600 (2.5K 16:10)" />
+                        <ComboBoxItem Content="1920 × 1200 (16:10 办公)" />
+                        <ComboBoxItem Content="1800 × 1200 (3:2 平板)" />
+                        <ComboBoxItem Content="1920 × 1280 (3:2 高分)" />
+                        <ComboBoxItem Content="1440 × 960 (3:2 低延迟)" />
+                        <ComboBoxItem Content="1280 × 720 (弱网 16:9)" />
+                    </ComboBox>
+
+                    <!-- Bitrate Slider -->
+                    <Grid Margin="2,10,2,2">
+                        <TextBlock Text="编码码率" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Medium" />
+                        <TextBlock x:Name="TxtBitrate" HorizontalAlignment="Right" Foreground="{DynamicResource TextPrimary}"
+                                   FontSize="11" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Text="15 Mbps" />
+                    </Grid>
+                    <Slider x:Name="SldBitrate" Style="{StaticResource AppleSlider}" Minimum="4000" Maximum="50000" Value="15000"
+                            TickFrequency="1000" IsSnapToTickEnabled="True" ValueChanged="SldBitrate_ValueChanged" />
+
+                    <!-- Scale Slider -->
+                    <Grid Margin="2,7,2,2">
+                        <TextBlock Text="渲染缩放" Foreground="{DynamicResource TextSecondary}" FontSize="11" FontWeight="Medium" />
+                        <TextBlock x:Name="TxtScale" HorizontalAlignment="Right" Foreground="{DynamicResource TextPrimary}"
+                                   FontSize="11" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Text="1920×1080 (100%)" />
+                    </Grid>
+                    <Slider x:Name="SldScale" Style="{StaticResource AppleSlider}" Minimum="50" Maximum="100" Value="100"
+                            TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="SldScale_ValueChanged" />
+
+                    <!-- Actions -->
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="BtnApply" Grid.Column="0" Content="应用参数" Style="{StaticResource ApplePrimaryButton}"
+                                Padding="10,7.5" Click="Apply_Click" />
+                        <Button x:Name="BtnStop" Grid.Column="2" Content="断开扩展" Style="{StaticResource AppleDestructiveButton}"
+                                Padding="10,7.5" Click="Stop_Click" />
+                    </Grid>
+
+                    <TextBlock x:Name="TxtStatus" Text="未连接会话，请在主窗口发起连接" Foreground="{DynamicResource TextMuted}"
+                               FontSize="11" Margin="2,9,2,0" TextTrimming="CharacterEllipsis" />
+
+                    <!-- Live 6-Metric Telemetry Card -->
+                    <Border Background="{DynamicResource BgInset}" BorderBrush="{DynamicResource BorderHairline}"
+                            BorderThickness="1" CornerRadius="10" Padding="11,8" Margin="0,9,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="实时链路遥测" Foreground="{DynamicResource TextSecondary}" FontSize="10.5" FontWeight="Medium" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="TxtLatBitrate" FontSize="10.5" FontFamily="Cascadia Mono, Consolas"
+                                               Foreground="{DynamicResource TextSecondary}" Text="— Mbps" Margin="0,0,8,0"/>
+                                    <TextBlock x:Name="TxtLatencyFps" FontSize="10.5" FontFamily="Cascadia Mono, Consolas"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenText}" Text="— FPS" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0" Grid.Column="0">
+                                    <TextBlock Text="采集" FontSize="9.5" Foreground="{DynamicResource TextMuted}" />
+                                    <TextBlock x:Name="TxtLatCap" FontSize="11" FontFamily="Cascadia Mono, Consolas"
+                                               Foreground="{DynamicResource TextPrimary}" Text="— ms" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="0" Grid.Column="1">
+                                    <TextBlock Text="编码" FontSize="9.5" Foreground="{DynamicResource TextMuted}" />
+                                    <TextBlock x:Name="TxtLatEnc" FontSize="11" FontFamily="Cascadia Mono, Consolas"
+                                               Foreground="{DynamicResource TextPrimary}" Text="— ms" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="0" Grid.Column="2">
+                                    <TextBlock Text="网络 RTT" FontSize="9.5" Foreground="{DynamicResource TextMuted}" />
+                                    <TextBlock x:Name="TxtLatRtt" FontSize="11" FontFamily="Cascadia Mono, Consolas"
+                                               Foreground="{DynamicResource TextPrimary}" Text="— ms" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,6,0,0">
+                                    <TextBlock Text="解码" FontSize="9.5" Foreground="{DynamicResource TextMuted}" />
+                                    <TextBlock x:Name="TxtLatDec" FontSize="11" FontFamily="Cascadia Mono, Consolas"
+                                               Foreground="{DynamicResource TextPrimary}" Text="— ms" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,6,0,0">
+                                    <TextBlock Text="渲染" FontSize="9.5" Foreground="{DynamicResource TextMuted}" />
+                                    <TextBlock x:Name="TxtLatRen" FontSize="11" FontFamily="Cascadia Mono, Consolas"
+                                               Foreground="{DynamicResource TextPrimary}" Text="— ms" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,6,0,0">
+                                    <TextBlock Text="端到端" FontSize="9.5" Foreground="{DynamicResource TextMuted}" />
+                                    <TextBlock x:Name="TxtLatE2E" FontSize="11" FontFamily="Cascadia Mono, Consolas" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentGreenText}" Text="— ms" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
